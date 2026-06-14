@@ -253,13 +253,13 @@ namespace units
 #define UNIT_ADD_LITERALS(namespaceName, namePlural, abbreviation)                                                                                                                                     \
 	namespace literals                                                                                                                                                                                 \
 	{                                                                                                                                                                                                  \
-		constexpr namespaceName::namePlural<double> operator""_##abbreviation(long double d) noexcept                                                                                                  \
+		constexpr namespaceName::namePlural<double> operator""_##abbreviation(long double value) noexcept                                                                                              \
 		{                                                                                                                                                                                              \
-			return namespaceName::namePlural<double>(static_cast<double>(d));                                                                                                                          \
+			return namespaceName::namePlural<double>(static_cast<double>(value));                                                                                                                      \
 		}                                                                                                                                                                                              \
-		constexpr namespaceName::namePlural<int> operator""_##abbreviation(unsigned long long d) noexcept                                                                                              \
+		constexpr namespaceName::namePlural<int> operator""_##abbreviation(unsigned long long value) noexcept                                                                                          \
 		{                                                                                                                                                                                              \
-			return namespaceName::namePlural<int>(static_cast<int>(d));                                                                                                                                \
+			return namespaceName::namePlural<int>(static_cast<int>(value));                                                                                                                            \
 		}                                                                                                                                                                                              \
 	}
 #endif
@@ -2688,20 +2688,20 @@ namespace units
 
 		if constexpr (unit_abbreviation_v<unit<ConversionFactor, T, NumericalScale>>)
 		{
-			std::string s = detail::to_string(obj.raw());
-			s.append(" ").append(obj.abbreviation());
-			return s;
+			std::string str = detail::to_string(obj.raw());
+			str.append(" ").append(obj.abbreviation());
+			return str;
 		}
 		else
 		{
-			std::string s = detail::to_string(std::conditional_t<detail::is_losslessly_convertible_unit<std::decay_t<decltype(obj)>, BaseUnit>, BaseUnit, PromotedBaseUnit>(obj).raw());
+			std::string str = detail::to_string(std::conditional_t<detail::is_losslessly_convertible_unit<std::decay_t<decltype(obj)>, BaseUnit>, BaseUnit, PromotedBaseUnit>(obj).raw());
 
 			using DimType = traits::dimension_of_t<ConversionFactor>;
 			if constexpr (!DimType::empty)
 			{
-				s.append(" ").append(DimType{});
+				str.append(" ").append(DimType{});
 			}
-			return s;
+			return str;
 		}
 	}
 #endif
